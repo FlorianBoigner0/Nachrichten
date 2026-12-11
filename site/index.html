@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Nachrichten</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<script>try{const t=JSON.parse(localStorage.getItem("nx-theme"));if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nachrichten">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+  --bg:#ffffff;--ink:#111111;--mute:#5d6168;--line:#e6e6e6;--field:#f1f2f4;--acc:#d0021b;--mark:#ffe58a;
+  --orf:#d0021b;--standard:#e9a7a0;--presse:#0a4c9b;--profil:#e30613;--falter:#ffd200;--tagesschau:#1c3f94;--dw:#38b6ff;--srf:#7a1325;
+  --safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+  --bg:#111214;--ink:#f1f1f1;--mute:#a3a7ae;--line:#2a2c30;--field:#1f2124;--acc:#ff3347;--mark:#6b5410}}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#111214;--ink:#f1f1f1;--mute:#a3a7ae;--line:#2a2c30;--field:#1f2124;--acc:#ff3347;--mark:#6b5410}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+#q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(var(--safe-t) + 12px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
+h1{font-size:34px;line-height:1.05;font-weight:800;margin:0;flex:1;letter-spacing:-.02em}
+h1 span{color:var(--acc)}
+#upd{font-size:13px;color:var(--mute);margin:12px 0 0}
+button{font:inherit;color:inherit;cursor:pointer}
+.round{width:44px;height:44px;border:0;border-radius:50%;background:var(--field);display:grid;place-items:center;flex:none}
+.round svg{width:20px;height:20px}
+#reload.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.searchrow{max-width:760px;margin:10px auto 0;position:relative}
+#q{width:100%;font:inherit;font-size:17px;height:46px;border:0;border-radius:12px;background:var(--field);color:var(--ink);padding:0 40px 0 40px;-webkit-appearance:none;appearance:none}
+#q:focus{outline:2px solid var(--acc);outline-offset:0}
+.searchrow>svg{position:absolute;left:12px;top:13px;width:20px;height:20px;color:var(--mute);pointer-events:none}
+#clear{position:absolute;right:2px;top:1px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px;display:none}
+#chips{max-width:760px;margin:10px auto 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg);display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;color:var(--mute)}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.chip small{font-weight:400;color:var(--mute)}
+main{max-width:760px;margin:0 auto;padding:0 16px calc(var(--safe-b) + 40px)}
+h2{font-size:14px;font-weight:600;color:var(--mute);margin:22px 0 4px;position:sticky;top:var(--hh,150px);background:var(--bg);padding:6px 0;z-index:2}
+article{border-bottom:1px solid var(--line)}
+article a{display:block;padding:14px 0;color:inherit;text-decoration:none}
+article a:active{opacity:.6}
+.meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:4px;flex-wrap:wrap}
+.src{font-weight:800;font-size:12px;padding:2px 7px;border-radius:4px;background:var(--c);color:#fff}
+.src.standard,.src.falter,.src.dw{color:#111}
+h3{font-size:19px;line-height:1.25;margin:0;font-weight:600;letter-spacing:-.01em}
+p{margin:6px 0 0;color:var(--mute);font-size:15.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+.note{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:var(--field);font-size:14px;color:var(--mute)}
+.empty{text-align:center;padding:60px 10px;color:var(--mute)}
+.empty b{display:block;font-size:22px;color:var(--ink);margin-bottom:6px}
+#more{display:block;margin:24px auto;height:44px;padding:0 22px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+#count{font-size:13px;color:var(--mute);margin:4px 0 0}
+#tabs{max-width:760px;margin:12px auto 0;display:grid;grid-template-columns:1fr 1fr;background:var(--field);border-radius:12px;padding:3px}
+#tabs button{height:40px;border:0;border-radius:9px;background:none;font-weight:600;font-size:16px;color:var(--mute)}
+#tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+#top{margin:16px 0 6px}
+#top h2{color:var(--acc)}
+.topic{border:1.5px solid var(--line);border-radius:14px;padding:0 14px;margin:10px 0}
+.topic article{border:0}
+.topic a.main{padding-bottom:8px}
+.cov{font-weight:600;color:var(--ink)}
+.also{display:flex;flex-wrap:wrap;gap:6px 12px;padding:0 0 12px;font-size:14px;color:var(--mute)}
+.also a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;padding:4px 0}
+#other{display:block;width:100%;margin:12px 0 0;height:44px;border:0;border-radius:10px;background:var(--field);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 24px);transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-size:15px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(prefers-reduced-motion:reduce){#reload.spin svg{animation:none}}
+</style>
+</head>
+<body>
+<header id="hd">
+  <div class="top">
+    <h1>Nachrichten<span>.</span></h1>
+    <button id="theme" class="round" aria-label="Darstellung"></button>
+    <button id="reload" class="round" aria-label="Aktualisieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  </div>
+  <div id="tabs" role="tablist" aria-label="Bereich">
+    <button role="tab" data-tab="at">Österreich</button>
+    <button role="tab" data-tab="world">International</button>
+  </div>
+  <div class="searchrow">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="Beiträge durchsuchen" autocomplete="off" enterkeyhint="search" aria-label="Suche">
+    <button id="clear" aria-label="Suche löschen">×</button>
+  </div>
+  <div id="chips" role="group" aria-label="Quellen"></div>
+</header>
+<main>
+  <div id="upd">lädt …</div>
+  <div id="notes"></div>
+  <div id="count"></div>
+  <button id="other" hidden></button>
+  <div id="top"></div>
+  <div id="list"><div class="empty"><b>Einen Moment</b>Beiträge werden geladen.</div></div>
+  <button id="more" hidden>Mehr anzeigen</button>
+</main>
+<script>
+{
+const SOURCES=[
+  {id:"orf",name:"ORF",scope:"at"},{id:"standard",name:"Der Standard",scope:"at"},{id:"presse",name:"Die Presse",scope:"at"},
+  {id:"profil",name:"Profil",scope:"at"},{id:"falter",name:"Falter",scope:"at"},
+  {id:"tagesschau",name:"Tagesschau",scope:"world"},{id:"dw",name:"Deutsche Welle",scope:"world"},{id:"srf",name:"SRF News",scope:"world"}];
+const TABS={at:"Österreich",world:"International"};
+const PAGE=50;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fold=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss");
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+let data={items:[],sources:{},topics:{},updated:null};
+let tab=store.get("nx-tab","at");if(!TABS[tab])tab="at";
+const regionOf=i=>i.region==="world"?"world":"at";
+let active=new Set(store.get("nx-sources",SOURCES.map(s=>s.id)));
+{const known=store.get("nx-known",[]);for(const x of SOURCES)if(!known.includes(x.id))active.add(x.id);store.set("nx-known",SOURCES.map(x=>x.id));store.set("nx-sources",[...active])}
+let shown=PAGE,lastLoad=0;
+
+function rel(iso){
+  const d=new Date(iso),m=Math.round((Date.now()-d)/6e4);
+  if(m<1)return"gerade eben";if(m<60)return`vor ${m} Min.`;
+  if(m<60*6)return`vor ${Math.floor(m/60)} Std.`;
+  return d.toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"});
+}
+function dayLabel(iso){
+  const d=new Date(iso),t=new Date();t.setHours(0,0,0,0);
+  const x=new Date(d);x.setHours(0,0,0,0);const diff=Math.round((t-x)/864e5);
+  if(diff===0)return"Heute";if(diff===1)return"Gestern";
+  return d.toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"});
+}
+function highlight(s,terms){
+  s=String(s??"");if(!terms.length)return esc(s);
+  // gefalteten Text mit Positionen im Original aufbauen (ä→a, ß→ss)
+  let f="",pos=[];
+  for(let k=0;k<s.length;k++){const c=fold(s[k]);for(const ch of c){f+=ch;pos.push(k)}}
+  const hit=new Array(s.length).fill(false);
+  for(const t of terms){let i=0;while((i=f.indexOf(t,i))>-1){for(let j=i;j<i+t.length;j++)hit[pos[j]]=true;i+=t.length}}
+  let r="",open=false;
+  for(let k=0;k<s.length;k++){if(hit[k]!==open){r+=open?"</mark>":"<mark>";open=hit[k]}r+=esc(s[k])}
+  return r+(open?"</mark>":"");
+}
+function tabSources(){
+  const counts={};for(const i of data.items)if(regionOf(i)===tab)counts[i.source]=(counts[i.source]||0)+1;
+  return SOURCES.filter(x=>x.scope===tab||counts[x.id]).map(x=>({...x,n:counts[x.id]||0}));
+}
+function renderTabs(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+}
+function renderChips(){
+  $("#chips").innerHTML=tabSources().map(s=>`<button class="chip" style="--c:var(--${s.id})" data-id="${s.id}" aria-pressed="${active.has(s.id)}"><i></i>${s.name} <small>${s.n}</small></button>`).join("");
+}
+function renderNotes(){
+  const ids=new Set(tabSources().map(x=>x.id));
+  const bad=Object.entries(data.sources||{}).filter(([id,s])=>!s.ok&&ids.has(id)).map(([,s])=>esc(s.name));
+  $("#notes").innerHTML=bad.length?`<div class="note">Zuletzt nicht erreichbar: ${bad.join(", ")}. Ältere Beiträge dieser Quellen bleiben sichtbar.</div>`:"";
+}
+const srcName=id=>SOURCES.find(s=>s.id===id)?.name||id;
+const badge=id=>`<span class="src ${esc(id)}" style="--c:var(--${esc(id)})">${esc(srcName(id))}</span>`;
+function renderTop(terms){
+  const list=(data.topics?.[tab]||[]);
+  if(terms.length||!list.length){$("#top").innerHTML="";return}
+  $("#top").innerHTML=`<h2>Wichtigste Themen</h2>`+list.map(t=>`<div class="topic"><article><a class="main" href="${esc(t.link)}" target="_blank" rel="noopener"><div class="meta">${badge(t.source)}<span class="cov">${esc(t.count)} Medien berichten</span><span>· ${esc(rel(t.latest||t.date))}</span></div><h3>${esc(t.title)}</h3>${t.teaser?`<p>${esc(t.teaser)}</p>`:""}</a></article>${(t.also||[]).length?`<div class="also"><span>Auch bei:</span>${t.also.map(a=>`<a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(srcName(a.source))}</a>`).join("")}</div>`:""}</div>`).join("");
+}
+function render(){
+  const terms=fold($("#q").value).split(/\s+/).filter(Boolean);
+  $("#clear").style.display=terms.length?"block":"none";
+  const match=i=>active.has(i.source)&&(!terms.length||terms.every(t=>(i._f??=fold(i.title+" "+i.teaser+" "+i.category)).includes(t)));
+  const items=data.items.filter(i=>regionOf(i)===tab&&match(i));
+  $("#count").textContent=terms.length?`${items.length} Treffer in ${TABS[tab]}`:"";
+  const otherTab=tab==="at"?"world":"at";
+  const otherN=terms.length?data.items.filter(i=>regionOf(i)===otherTab&&match(i)).length:0;
+  $("#other").hidden=!otherN;$("#other").textContent=`${otherN} weitere Treffer in ${TABS[otherTab]} anzeigen`;
+  renderTop(terms);
+  if(!items.length){
+    $("#list").innerHTML=`<div class="empty"><b>${data.items.length?"Nichts gefunden":"Noch keine Beiträge"}</b>${data.items.length?"Versuch einen anderen Suchbegriff oder mehr Quellen.":"Die Feeds werden alle 30 Minuten abgerufen."}</div>`;
+    $("#more").hidden=true;return;
+  }
+  let html="",day="";
+  for(const i of items.slice(0,shown)){
+    const d=dayLabel(i.date);if(d!==day){html+=`<h2>${esc(d)}</h2>`;day=d}
+    html+=`<article><a href="${esc(i.link)}" target="_blank" rel="noopener"><div class="meta">${badge(i.source)}<span>${esc(rel(i.date))}</span>${i.category?`<span>· ${esc(i.category)}</span>`:""}</div><h3>${highlight(i.title,terms)}</h3>${i.teaser?`<p>${highlight(i.teaser,terms)}</p>`:""}</a></article>`;
+  }
+  $("#list").innerHTML=html;
+  $("#more").hidden=items.length<=shown;
+}
+function setUpdated(){
+  $("#upd").textContent=data.updated?`Aktualisiert ${rel(data.updated)}`:"";
+}
+async function load(){
+  $("#reload").classList.add("spin");
+  try{
+    const r=await fetch("news.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    data={items:Array.isArray(j.items)?j.items:[],sources:j.sources||{},topics:j.topics||{},updated:j.updated};
+    store.set("nx-cache",data);lastLoad=Date.now();
+  }catch(e){
+    const c=store.get("nx-cache",null);
+    if(c&&!data.items.length)data=c;
+    $("#notes").innerHTML=`<div class="note">Keine Verbindung. ${data.items.length?"Du siehst die zuletzt geladenen Beiträge.":""}</div>`;
+    $("#reload").classList.remove("spin");setUpdated();renderChips();render();return;
+  }
+  $("#reload").classList.remove("spin");
+  setUpdated();renderChips();renderNotes();render();
+}
+
+$("#chips").addEventListener("click",e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  const id=b.dataset.id,ids=tabSources().map(x=>x.id);
+  const on=ids.filter(x=>active.has(x));
+  if(on.length===1&&on[0]===id)ids.forEach(x=>active.add(x));      // letzte Quelle → alle wieder an
+  else if(on.length===ids.length){ids.forEach(x=>active.delete(x));active.add(id)} // alle an → nur diese
+  else active.has(id)?active.delete(id):active.add(id);
+  store.set("nx-sources",[...active]);shown=PAGE;renderChips();render();scrollTo(0,0);
+});
+let qt;$("#q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(()=>{shown=PAGE;render()},120)});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
+$("#clear").addEventListener("click",()=>{$("#q").value="";shown=PAGE;render();$("#q").focus()});
+$("#more").addEventListener("click",()=>{shown+=PAGE;render()});
+function setTab(t){tab=t;store.set("nx-tab",t);shown=PAGE;renderTabs();renderChips();renderNotes();render();scrollTo(0,0)}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.tab!==tab)setTab(b.dataset.tab)});
+$("#other").addEventListener("click",()=>setTab(tab==="at"?"world":"at"));
+$("#reload").addEventListener("click",load);
+
+// Darstellung: Automatisch (wie iPhone) → Dunkel → Hell
+const THEMES={
+  auto:{label:"Automatisch (wie iPhone)",icon:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'},
+  dark:{label:"Dunkel",icon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'},
+  light:{label:"Hell",icon:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'}};
+let theme=store.get("nx-theme","auto");if(!THEMES[theme])theme="auto";
+const dark=matchMedia("(prefers-color-scheme: dark)");
+function applyTheme(){
+  if(theme==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme;
+  const t=THEMES[theme],b=$("#theme");
+  b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${t.icon}</svg>`;
+  b.setAttribute("aria-label","Darstellung: "+t.label);b.title="Darstellung: "+t.label;
+  const isDark=theme==="dark"||(theme==="auto"&&dark.matches);
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=isDark?"#111214":"#ffffff");
+}
+$("#theme").addEventListener("click",()=>{theme={auto:"dark",dark:"light",light:"auto"}[theme];store.set("nx-theme",theme);applyTheme();toast(THEMES[theme].label)});
+dark.addEventListener?.("change",applyTheme);
+applyTheme();
+let tt;function toast(msg){let el=$("#toast");if(!el){el=document.createElement("div");el.id="toast";document.body.append(el)}el.textContent=msg;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),1400)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastLoad>5*6e4)load()});
+setInterval(setUpdated,6e4);
+const hh=new ResizeObserver(()=>document.documentElement.style.setProperty("--hh",$("#hd").offsetHeight+"px"));hh.observe($("#hd"));
+
+const cached=store.get("nx-cache",null);
+renderTabs();
+if(cached?.items?.length){data={topics:{},...cached};setUpdated();renderChips();render()}else renderChips();
+load();
+}
+</script>
+</body>
+</html>
